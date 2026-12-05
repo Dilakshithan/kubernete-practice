@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-backend
+  labels:
+    app: simple-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simple-backend
+  template:
+    metadata:
+      labels:
+        app: simple-backend
+    spec:
+      containers:
+        - name: backend
+          image: simplybyte/simplybyte-backend:1.0
+          imagePullPolicy: Always
+          ports:
+            #expose port inside container
+            - containerPort: 8090  
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://simple-mysql-0.mysql:3306/simple"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "root"
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: mysql-root-password
